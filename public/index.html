@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App - Real-time Chatroom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 1200px;
+            height: 90vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-section {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background: #e9ecef;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .auth-tab.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .user-info {
+            padding: 20px;
+            background: #e3f2fd;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .user-info h3 {
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+
+        .user-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .room-section {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .room-form {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .room-form h4 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .room-list {
+            margin-top: 20px;
+        }
+
+        .room-item {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .room-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .room-item h5 {
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .room-item p {
+            color: #6c757d;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .room-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .room-actions .btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: #007bff;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            margin: 0;
+        }
+
+        .current-room {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+
+        .message.own {
+            background: #007bff;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.other {
+            background: white;
+            color: #495057;
+            border: 1px solid #e9ecef;
+        }
+
+        .message-header {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .message-content {
+            font-size: 14px;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .online-users {
+            padding: 15px;
+            background: #e8f5e8;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .online-users h4 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .online-user {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Authentication Section -->
+            <div class="auth-section" id="authSection">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="showAuthForm('login')">Đăng nhập</button>
+                    <button class="auth-tab" onclick="showAuthForm('register')">Đăng ký</button>
+                </div>
+
+                <!-- Login Form -->
+                <div class="auth-form active" id="loginForm">
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="loginEmail" placeholder="Nhập email">
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu:</label>
+                        <input type="password" id="loginPassword" placeholder="Nhập mật khẩu">
+                    </div>
+                    <button class="btn btn-primary" onclick="login()">Đăng nhập</button>
+                </div>
+
+                <!-- Register Form -->
+                <div class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label>Tên người dùng:</label>
+                        <input type="text" id="registerUsername" placeholder="Nhập tên người dùng">
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="registerEmail" placeholder="Nhập email">
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu:</label>
+                        <input type="password" id="registerPassword" placeholder="Nhập mật khẩu">
+                    </div>
+                    <button class="btn btn-success" onclick="register()">Đăng ký</button>
+                </div>
+            </div>
+
+            <!-- User Info (hidden initially) -->
+            <div class="user-info hidden" id="userInfo">
+                <h3 id="userName"></h3>
+                <p id="userEmail"></p>
+                <button class="btn btn-danger" onclick="logout()" style="margin-top: 10px;">Đăng xuất</button>
+            </div>
+
+            <!-- Room Management Section -->
+            <div class="room-section hidden" id="roomSection">
+                <!-- Create Room Form -->
+                <div class="room-form">
+                    <h4>Tạo phòng mới</h4>
+                    <div class="form-group">
+                        <label>Tên phòng:</label>
+                        <input type="text" id="roomName" placeholder="Nhập tên phòng">
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả:</label>
+                        <input type="text" id="roomDescription" placeholder="Nhập mô tả (tùy chọn)">
+                    </div>
+                    <div class="form-group">
+                        <label>Loại phòng:</label>
+                        <select id="roomType" style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 8px;" onchange="toggleRoomPasswordField()">
+                            <option value="PUBLIC">Công khai</option>
+                            <option value="PRIVATE">Riêng tư</option>
+                        </select>
+                    </div>
+                    <div class="form-group hidden" id="roomPasswordGroup">
+                        <label>Mật khẩu phòng (chỉ áp dụng cho phòng riêng tư):</label>
+                        <input type="password" id="roomPassword" placeholder="Nhập mật khẩu phòng">
+                    </div>
+                    <button class="btn btn-primary" onclick="createRoom()">Tạo phòng</button>
+                </div>
+
+                <!-- Room List -->
+                <div class="room-list">
+                    <h4>Danh sách phòng</h4>
+                    <div id="roomList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <h2>Chat App LNQB</h2> 
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <input id="searchInput" type="text" placeholder="Tìm tin nhắn..." oninput="handleSearchInput()" style="padding:8px 12px; border-radius:16px; border:1px solid #e2e8f0; min-width:220px;" />
+                    <div class="current-room" id="currentRoom">Chọn phòng để bắt đầu chat</div>
+                </div>
+            </div>
+
+            <!-- Connection Status -->
+            <div class="status disconnected" id="connectionStatus">
+                Chưa kết nối
+            </div>
+
+            <!-- Online Users -->
+            <div class="online-users hidden" id="onlineUsers">
+                <h4>Người dùng online:</h4>
+                <div id="onlineUsersList"></div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <div style="text-align: center; color: #6c757d; margin-top: 50px;">
+                    <h3>Chào mừng đến với Chat App!</h3>
+                    <p>Đăng nhập và chọn phòng để bắt đầu chat</p>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input hidden" id="chatInput">
+                <input type="text" id="messageInput" placeholder="Nhập tin nhắn..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">Gửi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentToken = null;
+        let currentRoom = null;
+        let socket = null;
+        let rooms = [];
+        let cachedMessages = []; // cache messages of current room for client-side search
+
+        // API Base URL
+        // const API_BASE = 'http://localhost:3001';
+        const API_BASE = 'https://staging-appchat-wiwi.encr.app';
+
+        // Authentication functions
+        function showAuthForm(formType) {
+            document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+            
+            if (formType === 'login') {
+                document.querySelector('.auth-tab:first-child').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:last-child').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                alert('Vui lòng nhập đầy đủ thông tin');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = data.user;
+                    currentToken = data.access_token;
+                    showUserInterface();
+                    connectWebSocket();
+                    loadRooms();
+                } else {
+                    alert(data.message || 'Đăng nhập thất bại');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (!username || !email || !password) {
+                alert('Vui lòng nhập đầy đủ thông tin');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('Đăng ký thành công! Vui lòng đăng nhập.');
+                    showAuthForm('login');
+                    // Auto fill login form
+                    document.getElementById('loginEmail').value = email;
+                } else {
+                    alert(data.message || 'Đăng ký thất bại');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            currentToken = null;
+            currentRoom = null;
+            rooms = [];
+
+            // Close websocket
+            if (socket) {
+                try { socket.close(); } catch (_) {}
+                socket = null;
+            }
+
+            // Clear persisted session
+            try {
+                localStorage.removeItem('chatToken');
+                localStorage.removeItem('chatUser');
+            } catch (_) {}
+
+            // Reset UI
+            showAuthInterface();
+        }
+
+        function showUserInterface() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('userInfo').classList.remove('hidden');
+            document.getElementById('roomSection').classList.remove('hidden');
+            document.getElementById('chatInput').classList.remove('hidden');
+            document.getElementById('onlineUsers').classList.remove('hidden');
+            
+            document.getElementById('userName').textContent = currentUser.username;
+            document.getElementById('userEmail').textContent = currentUser.email;
+        }
+
+        function showAuthInterface() {
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('userInfo').classList.add('hidden');
+            document.getElementById('roomSection').classList.add('hidden');
+            document.getElementById('chatInput').classList.add('hidden');
+            document.getElementById('onlineUsers').classList.add('hidden');
+            document.getElementById('chatMessages').innerHTML = `
+                <div style="text-align: center; color: #6c757d; margin-top: 50px;">
+                    <h3>Chào mừng đến với Chat App!</h3>
+                    <p>Đăng nhập và chọn phòng để bắt đầu chat</p>
+                </div>
+            `;
+            document.getElementById('currentRoom').textContent = 'Chọn phòng để bắt đầu chat';
+        }
+
+        // Room management functions
+        function toggleRoomPasswordField() {
+            var typeEl = document.getElementById('roomType');
+            var group = document.getElementById('roomPasswordGroup');
+            if (!typeEl || !group) return;
+            var type = typeEl.value;
+            if (type === 'PRIVATE') {
+                group.classList.remove('hidden');
+            } else {
+                group.classList.add('hidden');
+            }
+        }
+        async function createRoom() {
+            const name = document.getElementById('roomName').value;
+            const description = document.getElementById('roomDescription').value;
+            const type = document.getElementById('roomType').value;
+            var pwdEl = document.getElementById('roomPassword');
+            const password = pwdEl ? pwdEl.value : undefined;
+
+            if (!name) {
+                alert('Vui lòng nhập tên phòng');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/rooms`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: JSON.stringify({ name, description, type, password: type === 'PRIVATE' ? password : undefined })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('Tạo phòng thành công!');
+                    document.getElementById('roomName').value = '';
+                    document.getElementById('roomDescription').value = '';
+                    loadRooms();
+                } else {
+                    alert(data.message || 'Tạo phòng thất bại');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        async function loadRooms() {
+            try {
+                const response = await fetch(`${API_BASE}/rooms`, {
+                    headers: {
+                        'Authorization': `Bearer ${currentToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    rooms = data;
+                    await populateMembership();
+                    displayRooms();
+                } else {
+                    alert('Không thể tải danh sách phòng');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        async function populateMembership() {
+            if (!Array.isArray(rooms)) return;
+            const tasks = rooms.map(async (room) => {
+                try {
+                    const resp = await fetch(`${API_BASE}/rooms/${room.id}`, {
+                        headers: { 'Authorization': `Bearer ${currentToken}` }
+                    });
+                    const detail = await resp.json();
+                    if (resp.ok) {
+                        const isMember = Array.isArray(detail.roomUsers)
+                          ? detail.roomUsers.some(ru => ru.user && ru.user.id === currentUser.id)
+                          : false;
+                        room._isMember = isMember;
+                    } else {
+                        room._isMember = false;
+                    }
+                } catch (_) {
+                    room._isMember = false;
+                }
+            });
+            await Promise.all(tasks);
+        }
+
+        function displayRooms() {
+            const roomList = document.getElementById('roomList');
+            roomList.innerHTML = '';
+
+            rooms.forEach(room => {
+                const roomDiv = document.createElement('div');
+                roomDiv.className = 'room-item';
+                roomDiv.innerHTML = `
+                    <h5>${room.name}</h5>
+                    <p>${room.description || 'Không có mô tả'}</p>
+                    <p><strong>Loại:</strong> ${room.type === 'PUBLIC' ? 'Công khai' : 'Riêng tư'} | <strong>Số người:</strong> ${room.count}</p>
+                    <div class="room-actions">
+                        <button class="btn btn-primary" ${room._isMember ? 'disabled' : ''} onclick="${room._isMember ? '' : `joinRoom(${room.id})`}">${room._isMember ? 'Đã tham gia' : 'Tham gia'}</button>
+                        <button class="btn btn-danger" onclick="leaveRoom(${room.id})">Rời phòng</button>
+                    </div>
+                `;
+
+                // Click tên phòng -> vào phòng và tải lịch sử ngay
+                roomDiv.addEventListener('click', function (e) {
+                    // Nếu click vào khu vực nút hành động thì bỏ qua
+                    var target = e.target || e.srcElement;
+                    var isAction = false;
+                    if (target && typeof target.closest === 'function') {
+                        isAction = !!target.closest('.room-actions');
+                    }
+                    if (isAction) return;
+                    enterRoom(room.id);
+                });
+
+                roomList.appendChild(roomDiv);
+            });
+        }
+
+        async function joinRoom(roomId) {
+            try {
+                // Nếu phòng PRIVATE, yêu cầu mật khẩu
+                const room = rooms.find(r => r.id === roomId);
+                let password;
+                if (room && room.type === 'PRIVATE') {
+                    password = prompt('Đây là phòng riêng tư. Nhập mật khẩu để tham gia:');
+                    if (!password) {
+                        alert('Bạn cần nhập mật khẩu để tham gia phòng riêng tư');
+                        return;
+                    }
+                }
+                const response = await fetch(`${API_BASE}/rooms/join`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: JSON.stringify({ roomId, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('Tham gia phòng thành công!');
+                    // Gửi thông báo hệ thống vào phòng sau khi join thành công
+                    if (socket && socket.readyState === WebSocket.OPEN) {
+                        try {
+                            socket.send(JSON.stringify({
+                                type: 'send-message',
+                                roomId: roomId,
+                                content: `${currentUser.username} đã tham gia phòng`
+                            }));
+                        } catch (_) {}
+                    }
+
+                    loadRooms();
+                    enterRoom(roomId);
+                } else {
+                    alert(data.message || 'Không thể tham gia phòng');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        async function leaveRoom(roomId) {
+            try {
+                // Broadcast system notification before leaving so membership check passes
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    try {
+                        socket.send(JSON.stringify({
+                            type: 'send-message',
+                            roomId: roomId,
+                            content: `${currentUser.username} đã rời phòng`
+                        }));
+                    } catch (_) {}
+                }
+
+                const response = await fetch(`${API_BASE}/rooms/${roomId}/leave`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${currentToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('Rời phòng thành công!');
+                    loadRooms();
+                    if (currentRoom === roomId) {
+                        exitRoom();
+                    }
+                } else {
+                    alert(data.message || 'Không thể rời phòng');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        async function enterRoom(roomId) {
+            try {
+                const resp = await fetch(`${API_BASE}/rooms/${roomId}`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    alert(data.message || 'Không thể tải phòng');
+                    return;
+                }
+
+                const isPrivate = data.type === 'PRIVATE';
+                const isMember = Array.isArray(data.roomUsers)
+                  ? data.roomUsers.some(ru => ru.user && ru.user.id === currentUser.id)
+                  : false;
+
+                // Nếu phòng PRIVATE và chưa tham gia -> chặn hiển thị, báo thông báo
+                if (isPrivate && !isMember) {
+                    currentRoom = null;
+                    document.getElementById('currentRoom').textContent = `Phòng riêng tư: ${data.name}`;
+                    document.getElementById('chatMessages').innerHTML = `
+                        <div style="text-align:center;color:#b71c1c;margin-top:50px;">
+                            <h3>Đây là nhóm riêng tư</h3>
+                            <p>Bạn cần tham gia phòng để xem nội dung tin nhắn.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Cho phép vào và hiển thị lịch sử
+                currentRoom = roomId;
+                document.getElementById('currentRoom').textContent = `Phòng: ${data.name}`;
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = '';
+                const messages = Array.isArray(data.messages) ? data.messages : [];
+                cachedMessages = messages;
+                renderMessages(messages);
+            } catch (err) {
+                alert('Lỗi kết nối: ' + (err && err.message ? err.message : err));
+            }
+        }
+
+        function exitRoom() {
+            currentRoom = null;
+            document.getElementById('currentRoom').textContent = 'Chọn phòng để bắt đầu chat';
+            document.getElementById('chatMessages').innerHTML = `
+                <div style="text-align: center; color: #6c757d; margin-top: 50px;">
+                    <h3>Chào mừng đến với Chat App!</h3>
+                    <p>Đăng nhập và chọn phòng để bắt đầu chat</p>
+                </div>
+            `;
+        }
+
+        async function loadRoomMessages(roomId) {
+            try {
+                const response = await fetch(`${API_BASE}/rooms/${roomId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${currentToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const messages = data.messages || [];
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.innerHTML = '';
+
+                    messages.forEach(message => {
+                        addMessageToChat(message);
+                    });
+                }
+            } catch (error) {
+                console.error('Lỗi tải tin nhắn:', error);
+            }
+        }
+
+        // WebSocket functions
+        function connectWebSocket() {
+            if (socket) {
+                socket.close();
+            }
+
+            // socket = new WebSocket(`ws://localhost:3000`);
+            socket = new WebSocket(`wss://staging-appchat-wiwi.encr.app`);
+
+            socket.onopen = function() {
+                console.log('WebSocket connected');
+                updateConnectionStatus(true);
+                
+                // Send authentication
+                socket.send(JSON.stringify({
+                    type: 'auth',
+                    token: currentToken
+                }));
+            };
+
+            socket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleWebSocketMessage(data);
+            };
+
+            socket.onclose = function() {
+                console.log('WebSocket disconnected');
+                updateConnectionStatus(false);
+            };
+
+            socket.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus(false);
+            };
+        }
+
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'welcome':
+                    console.log('Welcome message:', data);
+                    break;
+                case 'new-message':
+                    if (currentRoom && data.message.roomId === currentRoom) {
+                        cachedMessages.push(data.message);
+                        renderMessages(applySearchFilter(cachedMessages));
+                    }
+                    break;
+                case 'online-users':
+                    updateOnlineUsers(data.users);
+                    break;
+                case 'error':
+                    alert('Lỗi: ' + data.message);
+                    break;
+            }
+        }
+
+        function updateConnectionStatus(connected) {
+            const status = document.getElementById('connectionStatus');
+            if (connected) {
+                status.textContent = 'Đã kết nối';
+                status.className = 'status connected';
+            } else {
+                status.textContent = 'Mất kết nối';
+                status.className = 'status disconnected';
+            }
+        }
+
+        function updateOnlineUsers(users) {
+            const onlineUsersList = document.getElementById('onlineUsersList');
+            onlineUsersList.innerHTML = '';
+
+            users.forEach(user => {
+                const userDiv = document.createElement('span');
+                userDiv.className = 'online-user';
+                userDiv.textContent = user.username;
+                onlineUsersList.appendChild(userDiv);
+            });
+        }
+
+        function addMessageToChat(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.user.id === currentUser.id ? 'own' : 'other'}`;
+            messageDiv.innerHTML = `
+                <div class="message-header">${message.user.username}</div>
+                <div class="message-content">${escapeHtml(message.content)}</div>
+            `;
+            chatMessages.appendChild(messageDiv);
+        }
+
+        function renderMessages(list) {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            list.forEach(m => addMessageToChat(m));
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleSearchInput() {
+            const filtered = applySearchFilter(cachedMessages);
+            renderMessages(filtered);
+        }
+
+        function applySearchFilter(list) {
+            const qEl = document.getElementById('searchInput');
+            const q = qEl ? qEl.value.trim().toLowerCase() : '';
+            if (!q) return list;
+            return list.filter(m => {
+                const text = (m.content || '').toLowerCase();
+                const user = (m.user?.username || '').toLowerCase();
+                return text.includes(q) || user.includes(q);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const content = messageInput.value.trim();
+
+            if (!content || !currentRoom || !socket) {
+                return;
+            }
+
+            socket.send(JSON.stringify({
+                type: 'send-message',
+                roomId: currentRoom,
+                content: content
+            }));
+
+            messageInput.value = '';
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in (from localStorage)
+            const savedToken = localStorage.getItem('chatToken');
+            const savedUser = localStorage.getItem('chatUser');
+            
+            if (savedToken && savedUser) {
+                currentToken = savedToken;
+                currentUser = JSON.parse(savedUser);
+                showUserInterface();
+                connectWebSocket();
+                loadRooms();
+            }
+        });
+
+        // Save user data to localStorage
+        function saveUserData() {
+            if (currentToken && currentUser) {
+                localStorage.setItem('chatToken', currentToken);
+                localStorage.setItem('chatUser', JSON.stringify(currentUser));
+            }
+        }
+
+        // Update login and register functions to save data
+        const originalLogin = login;
+        login = function() {
+            originalLogin().then(() => {
+                if (currentUser && currentToken) {
+                    saveUserData();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
